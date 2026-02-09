@@ -1,0 +1,62 @@
+# Build results
+bin/
+obj/
+Debug/
+Release/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet packages
+*.nupkg
+*.snupkg
+packages/
+*.nuget.props
+*.nuget.targets
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+
+# Cache
+*.dbmdl
+*.jfm
+*.pdb
+*.cache
+*.obj
+*.exe
+*.dll
+
+# Python worker artifacts
+Scripts/python/__pycache__/
+Scripts/python/*.pyc
+Scripts/python/downloads/
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Other
+*.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "MetroWinListApp (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "MetroWinListApp (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

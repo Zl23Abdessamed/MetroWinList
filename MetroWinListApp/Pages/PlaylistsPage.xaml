@@ -1,0 +1,182 @@
+<Page
+    x:Class="MetroWinList.Pages.PlaylistsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:MetroWinList.Components"
+    xmlns:viewmodels="using:MetroWinList.ViewModels"
+    mc:Ignorable="d"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Playlists Sidebar -->
+        <Grid Grid.Column="0"
+              Background="{ThemeResource LayerFillColorDefaultBrush}"
+              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+              BorderThickness="0,0,1,0"
+              Padding="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header with Create Button -->
+            <StackPanel Grid.Row="0" Spacing="16">
+                <TextBlock Text="Playlists"
+                           FontSize="24"
+                           FontWeight="SemiBold"/>
+                <Button Click="CreatePlaylistButton_Click"
+                        Style="{StaticResource AccentButtonStyle}"
+                        HorizontalAlignment="Stretch">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;"/>
+                        <TextBlock Text="Create Playlist"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Playlists List -->
+            <ScrollViewer Grid.Row="1" Margin="0,16,0,0">
+                <ListView x:Name="PlaylistsListView"
+                          ItemsSource="{x:Bind ViewModel.Playlists, Mode=OneWay}"
+                          SelectedItem="{x:Bind ViewModel.SelectedPlaylist, Mode=TwoWay}"
+                          SelectionMode="Single"
+                          IsItemClickEnabled="True"
+                          ItemClick="PlaylistsListView_ItemClick">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:PlaylistViewModel">
+                            <Grid Padding="12,8"
+                                  Background="Transparent">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0"
+                                           Text="{x:Bind Title}"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Row="1"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           FontSize="12"
+                                           Margin="0,4,0,0">
+                                    <Run Text="{x:Bind SongCount, Mode=OneWay}"/>
+                                    <Run Text=" songs"/>
+                                </TextBlock>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Playlist Content -->
+        <Grid Grid.Column="1" Padding="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Error Message -->
+            <InfoBar Grid.Row="0"
+                     IsOpen="{x:Bind HasError, Mode=OneWay}"
+                     Severity="Error"
+                     Title="Error"
+                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                     IsClosable="True"
+                     Margin="0,0,0,16"/>
+
+            <!-- Playlist Header -->
+            <Grid Grid.Row="1" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Spacing="8">
+                    <TextBlock Text="{x:Bind ViewModel.SelectedPlaylist.Title, Mode=OneWay}"
+                               FontSize="32"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="{x:Bind ViewModel.SelectedPlaylist.Description, Mode=OneWay}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               FontSize="12"
+                               Margin="0,4,0,0">
+                        <Run Text="{x:Bind ViewModel.SelectedPlaylist.SongCount, Mode=OneWay}"/>
+                        <Run Text=" songs"/>
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Top">
+                    <Button Command="{x:Bind ViewModel.PlayPlaylistCommand}"
+                            CommandParameter="{x:Bind ViewModel.SelectedPlaylist, Mode=OneWay}"
+                            Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE768;"/>
+                            <TextBlock Text="Play"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{x:Bind ViewModel.LoadPlaylistsCommand}"
+                            ToolTipService.ToolTip="Refresh">
+                        <FontIcon Glyph="&#xE72C;"/>
+                    </Button>
+                    <Button Click="EditPlaylistButton_Click"
+                            ToolTipService.ToolTip="Edit">
+                        <FontIcon Glyph="&#xE70F;"/>
+                    </Button>
+                    <Button Click="DeletePlaylistButton_Click"
+                            ToolTipService.ToolTip="Delete">
+                        <FontIcon Glyph="&#xE74D;"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Songs Table -->
+            <Grid Grid.Row="2">
+                <!-- Empty State -->
+                <StackPanel Spacing="12"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="{x:Bind ShowEmptyState, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE142;"
+                              FontSize="64"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock Text="No playlist selected"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               TextAlignment="Center"/>
+                    <TextBlock Text="Select a playlist or create a new one"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Songs List -->
+                <local:SongsTable x:Name="PlaylistSongsTable"
+                                  Songs="{x:Bind ViewModel.PlaylistSongs, Mode=OneWay}"
+                                  ShowStatusColumn="False"
+                                  ShowListeningTimesColumn="False"
+                                  Visibility="{x:Bind HasSongs, Mode=OneWay}"
+                                  SongPlayRequested="SongsTable_SongPlayRequested"
+                                  SongRemoveRequested="SongsTable_SongRemoveRequested"/>
+            </Grid>
+        </Grid>
+
+        <!-- Playlist Modal -->
+        <local:PlaylistModal x:Name="PlaylistModalControl"
+                             PlaylistCreated="PlaylistModal_PlaylistCreated"
+                             PlaylistUpdated="PlaylistModal_PlaylistUpdated"
+                             PlaylistDeleted="PlaylistModal_PlaylistDeleted"/>
+    </Grid>
+</Page>

@@ -1,0 +1,203 @@
+<UserControl
+    x:Class="MetroWinList.Components.MiniPlayer"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Height="104">
+
+    <Grid Background="{ThemeResource LayerFillColorDefaultBrush}" 
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="0,1,0,0" Padding="0,4,0,0">
+        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Section: Album Art & Song Info -->
+        <Grid Grid.Column="0" Width="300" Padding="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="76"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Album Art -->
+            <Border Grid.Column="0" 
+                    Width="76" 
+                    Height="76" 
+                    CornerRadius="4"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                <Image x:Name="AlbumArtImage" 
+                       Stretch="UniformToFill"/>
+            </Border>
+
+            <!-- Song Info -->
+            <StackPanel Grid.Column="1" 
+                        Margin="12,0,0,0" 
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="SongTitleText"
+                           Text="No song playing"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"
+                           MaxLines="1"/>
+                <TextBlock x:Name="ArtistText"
+                           Text="Unknown Artist"
+                           FontSize="12"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis"
+                           MaxLines="1"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Center Section: Playback Controls -->
+        <StackPanel Grid.Column="1" 
+                    Orientation="Vertical"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MaxWidth="800"
+                    >
+            
+            <!-- Control Buttons -->
+            <StackPanel Orientation="Horizontal" 
+                        HorizontalAlignment="Center"
+                        Spacing="8"
+                        Margin="0,0,0,8">
+                
+                <!-- Shuffle Button -->
+                <Button x:Name="ShuffleButton"
+                        Width="40"
+                        Height="40"
+                        Click="ShuffleButton_Click"
+                        Style="{StaticResource SubtleButtonStyle}">
+                    <FontIcon Glyph="&#xE8B1;" FontSize="16"/>
+                </Button>
+
+                <!-- Previous Button -->
+                <Button x:Name="PreviousButton"
+                        Width="40"
+                        Height="40"
+                        Click="PreviousButton_Click">
+                    <FontIcon Glyph="&#xE892;" FontSize="16"/>
+                </Button>
+
+                <!-- Play/Pause Button -->
+                <Button x:Name="PlayPauseButton"
+                        Width="45"
+                        Height="45"
+                        Click="PlayPauseButton_Click"
+                        Style="{StaticResource AccentButtonStyle}">
+                    <FontIcon x:Name="PlayPauseIcon" 
+                              Glyph="&#xE768;" 
+                              FontSize="20"/>
+                </Button>
+
+                <!-- Next Button -->
+                <Button x:Name="NextButton"
+                        Width="40"
+                        Height="40"
+                        Click="NextButton_Click">
+                    <FontIcon Glyph="&#xE893;" FontSize="16"/>
+                </Button>
+
+                <!-- Repeat Button -->
+                <Button x:Name="RepeatButton"
+                        Width="40"
+                        Height="40"
+                        Click="RepeatButton_Click"
+                        Style="{StaticResource SubtleButtonStyle}">
+                    <FontIcon x:Name="RepeatIcon" 
+                              Glyph="&#xE8ED;" 
+                              FontSize="16"/>
+                </Button>
+            </StackPanel>
+
+            <!-- Progress Bar -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Current Time -->
+                <TextBlock x:Name="CurrentTimeText"
+                           Grid.Column="0"
+                           Text="0:00"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                <!-- Slider -->
+                <Slider x:Name="ProgressSlider"
+                        MinWidth="600"
+                        Grid.Column="1"
+                        Minimum="0"
+                        Maximum="100"
+                        Value="0"
+                        ThumbToolTipValueConverter="{x:Null}"
+                        VerticalAlignment="Center"
+                        ValueChanged="ProgressSlider_ValueChanged"
+                        PointerPressed="ProgressSlider_PointerPressed"
+                        PointerReleased="ProgressSlider_PointerReleased"/>
+
+                <!-- Total Time -->
+                <TextBlock x:Name="TotalTimeText"
+                           Grid.Column="2"
+                           Text="0:00"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </Grid>
+        </StackPanel>
+
+        <!-- Right Section: Volume & Queue -->
+        <StackPanel Grid.Column="2" 
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Spacing="8"
+                    Margin="0,0,12,0">
+
+            <Button x:Name="VolumeButton"
+        Width="36"
+        Height="36"
+        Click="VolumeButton_Click">
+                <FontIcon x:Name="VolumeIcon"
+              Glyph="&#xE767;"
+              FontSize="16"/>
+                <Button.Flyout>
+                    <Flyout Placement="Top">
+                        <!-- Optional: forces it above the button like the system volume flyout -->
+                        <Border Background="{ThemeResource LayerFillColorAltBrush}"
+                    CornerRadius="8"
+                    MinWidth="56" Padding="12">
+                            <!-- Gives breathing room and matches Fluent aesthetics -->
+                            <Slider x:Name="VolumeSlider"
+                        Orientation="Vertical"
+                        Height="160"  
+                        Minimum="0"
+                        Maximum="100"
+                        Value="100"
+                        ValueChanged="VolumeSlider_ValueChanged"
+                        HorizontalAlignment="Stretch"/>
+                        </Border>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <!-- Queue Button -->
+            <Button x:Name="QueueButton"
+                    Width="36"
+                    Height="36"
+                    Click="QueueButton_Click">
+                <FontIcon Glyph="&#xE8FD;" FontSize="16"/>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

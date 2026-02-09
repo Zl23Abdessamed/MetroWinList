@@ -1,0 +1,233 @@
+<Page
+x:Name="SearchPageRoot"
+x:Class="MetroWinList.Pages.SearchPage"
+xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:local="using:MetroWinList.Components"
+xmlns:viewmodels="using:MetroWinList.ViewModels"
+mc:Ignorable="d"
+Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Success/Error Notification -->
+        <InfoBar x:Name="NotificationInfoBar"
+                 Grid.Row="0"
+                 IsOpen="False"
+                 IsClosable="True"
+                 Margin="24,16,24,0"/>
+
+        <!-- Search Header -->
+        <Grid Grid.Row="1" Padding="24,24,24,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0"
+                       Text="Search"
+                       FontSize="32"
+                       FontWeight="Bold"
+                       Margin="0,0,0,24"/>
+
+            <!-- Search Box -->
+			<!-- Search Box with explicit Search button -->
+			<Grid Grid.Row="1">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="300"/>
+					<ColumnDefinition Width="Auto"/>
+				</Grid.ColumnDefinitions>
+
+				<!-- Search TextBox + Search Button -->
+				<Grid Grid.Column="0">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*"/>
+						<ColumnDefinition Width="Auto"/>
+					</Grid.ColumnDefinitions>
+
+					<TextBox x:Name="SearchTextBox"
+							 Grid.Column="0"
+							 PlaceholderText="Search for songs, artists, albums..."
+							 Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+							 MinWidth="300"
+							 VerticalAlignment="Center"
+							 KeyDown="SearchTextBox_KeyDown"/>
+
+					<Button Grid.Column="1"
+							Click="SearchButton_Click"
+							VerticalAlignment="Center"
+							Margin="12,0,0,0"
+							ToolTipService.ToolTip="Search">
+						<SymbolIcon Symbol="Find"/>
+					</Button>
+				</Grid>
+
+				<!-- Filter Chips (unchanged) -->
+				<StackPanel Grid.Column="1"
+							Orientation="Horizontal"
+							Spacing="8"
+							Margin="16,0,0,0"
+							VerticalAlignment="Center">
+					<RadioButton Content="All"
+								 GroupName="SearchFilter"
+								 IsChecked="{x:Bind IsFilterSelected('songs'), Mode=OneWay}"
+								 Click="FilterButton_Click"
+								 Tag="songs"/>
+					<RadioButton Content="Songs"
+								 GroupName="SearchFilter"
+								 Click="FilterButton_Click"
+								 Tag="songs"/>
+					<RadioButton Content="Albums"
+								 GroupName="SearchFilter"
+								 Click="FilterButton_Click"
+								 Tag="albums"/>
+					<RadioButton Content="Artists"
+								 GroupName="SearchFilter"
+								 Click="FilterButton_Click"
+								 Tag="artists"/>
+				</StackPanel>
+			</Grid>
+        </Grid>
+
+        <!-- Search Results -->
+        <ScrollViewer Grid.Row="2" Padding="24,0,24,24">
+            <StackPanel Spacing="24">
+                <!-- View Mode Selector -->
+                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right"
+                            Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay}">
+                    <TextBlock Text="View:" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="4">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="CardsViewButton"
+                                    Width="32"
+                                    Height="32"
+                                    Padding="0"
+                                    Click="CardsViewButton_Click"
+                                    ToolTipService.ToolTip="Cards View">
+                                <FontIcon Glyph="&#xE80A;" FontSize="14"/>
+                            </Button>
+                            <Button x:Name="TableViewButton"
+                                    Width="32"
+                                    Height="32"
+                                    Padding="0"
+                                    Click="TableViewButton_Click"
+                                    ToolTipService.ToolTip="Table View">
+                                <FontIcon Glyph="&#xE8FD;" FontSize="14"/>
+                            </Button>
+                            <Button x:Name="CarouselViewButton"
+                                    Width="32"
+                                    Height="32"
+                                    Padding="0"
+                                    Click="CarouselViewButton_Click"
+                                    ToolTipService.ToolTip="Carousel View">
+                                <FontIcon Glyph="&#xE8B1;" FontSize="14"/>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Loading Indicator -->
+                <ProgressRing IsActive="{x:Bind ViewModel.IsSearching, Mode=OneWay}"
+                              Width="50"
+                              Height="50"
+                              HorizontalAlignment="Center"
+                              Visibility="{x:Bind ViewModel.IsSearching, Mode=OneWay}"/>
+
+                <!-- Error Message -->
+                <InfoBar IsOpen="{x:Bind HasError, Mode=OneWay}"
+                         Severity="Error"
+                         Title="Search Error"
+                         Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                         IsClosable="True"/>
+
+                <!-- No Results -->
+                <StackPanel Spacing="12"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="{x:Bind ShowNoResults, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE11A;"
+                              FontSize="48"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock Text="No results found"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               TextAlignment="Center"/>
+                    <TextBlock Text="Try different keywords or check your spelling"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Cards View -->
+                <ItemsRepeater x:Name="ResultsRepeater"
+                               ItemsSource="{x:Bind ViewModel.SearchResults, Mode=OneWay}"
+                               Visibility="{x:Bind ShowCardsView, Mode=OneWay}"
+                               ElementPrepared="ResultsRepeater_ElementPrepared">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout MinItemWidth="180"
+                                          MinItemHeight="240"
+                                          ItemsStretch="None"
+                                          MinColumnSpacing="16"
+                                          MinRowSpacing="16"/>
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate>
+                            <local:SongCard Song="{Binding}"
+                                           PlayRequested="SongCard_PlayRequested"
+                                           AddToFavoritesRequested="SongCard_AddToFavoritesRequested"
+                                           AddToPlaylistRequested="SongCard_AddToPlaylistRequested"
+                                           DownloadRequested="SongCard_DownloadRequested"/>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+
+                <!-- Table View -->
+                <local:SongsTable x:Name="ResultsTable"
+                                  Songs="{x:Bind ViewModel.SearchResults, Mode=OneWay}"
+                                  Visibility="{x:Bind ShowTableView, Mode=OneWay}"
+                                  ShowStatusColumn="False"
+                                  ShowListeningTimesColumn="False"
+                                  SongPlayRequested="SongCard_PlayRequested"
+                                  AddToFavoritesRequested="SongCard_AddToFavoritesRequested"
+                                  DownloadRequested="SongCard_DownloadRequested"/>
+
+                <!-- Carousel View -->
+                <local:SongsCarousel x:Name="ResultsCarousel"
+                                     Songs="{x:Bind ViewModel.SearchResults, Mode=OneWay}"
+                                     Visibility="{x:Bind ShowCarouselView, Mode=OneWay}"
+                                     Title="Search Results"
+                                     PlayRequested="SongCard_PlayRequested"
+                                     AddToFavoritesRequested="SongCard_AddToFavoritesRequested"
+                                     DownloadRequested="SongCard_DownloadRequested"/>
+
+                <!-- Quick Action Buttons -->
+                <StackPanel Orientation="Horizontal"
+                            Spacing="12"
+                            Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay}">
+                    <Button Command="{x:Bind ViewModel.PlayAllCommand}"
+                            Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE768;"/>
+                            <TextBlock Text="Play All"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{x:Bind ViewModel.ClearSearchCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE894;"/>
+                            <TextBlock Text="Clear Results"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

@@ -1,0 +1,70 @@
+<UserControl
+    x:Class="MetroWinList.Components.PlaylistModal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid>
+        <ContentDialog x:Name="CreateEditDialog"
+                       Title="Create Playlist"
+                       PrimaryButtonText="Save"
+                       CloseButtonText="Cancel"
+                       DefaultButton="Primary"
+                       PrimaryButtonClick="CreateEditDialog_PrimaryButtonClick"
+                       CloseButtonClick="CreateEditDialog_CloseButtonClick">
+            
+            <StackPanel Spacing="16" MinWidth="400">
+                <!-- Playlist Title -->
+                <StackPanel>
+                    <TextBlock Text="Playlist Name"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,4"/>
+                    <TextBox x:Name="PlaylistTitleTextBox"
+                             PlaceholderText="Enter playlist name"
+                             MaxLength="100"/>
+                    <TextBlock x:Name="TitleErrorText"
+                               Text="Playlist name is required"
+                               Foreground="{ThemeResource SystemErrorTextColor}"
+                               FontSize="12"
+                               Margin="0,4,0,0"
+                               Visibility="Collapsed"/>
+                </StackPanel>
+
+                <!-- Playlist Description -->
+                <StackPanel>
+                    <TextBlock Text="Description (Optional)"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,4"/>
+                    <TextBox x:Name="PlaylistDescriptionTextBox"
+                             PlaceholderText="Enter playlist description"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             MaxLength="500"
+                             Height="100"/>
+                </StackPanel>
+            </StackPanel>
+        </ContentDialog>
+
+        <ContentDialog x:Name="DeleteDialog"
+                       Title="Delete Playlist"
+                       PrimaryButtonText="Delete"
+                       CloseButtonText="Cancel"
+                       DefaultButton="Close"
+                       PrimaryButtonClick="DeleteDialog_PrimaryButtonClick"
+                       CloseButtonClick="DeleteDialog_CloseButtonClick">
+            
+            <StackPanel Spacing="12">
+                <TextBlock TextWrapping="Wrap">
+                    <Run Text="Are you sure you want to delete "/>
+                    <Run x:Name="DeletePlaylistNameRun" FontWeight="SemiBold"/>
+                    <Run Text="?"/>
+                </TextBlock>
+                <TextBlock Text="This action cannot be undone."
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </ContentDialog>
+    </Grid>
+</UserControl>
