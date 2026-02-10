@@ -38,6 +38,7 @@
   </ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+		<PackageReference Include="Google.GenAI" Version="0.15.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.*" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.*">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -53,6 +54,7 @@
 	</ItemGroup>
 	<ItemGroup>
 	  <Folder Include="Scripts\python\venv\Include\" />
+	  <Folder Include="Themes\" />
 	</ItemGroup>
 	<ItemGroup>
 		<Content Include="Scripts\mpv\**\*">
@@ -63,7 +65,21 @@
 		</Content>
 	</ItemGroup>
 	<ItemGroup>
+	  <None Remove="Pages\AiRecommendationsPage.xaml" />
 	  <None Remove="Pages\YouTubeLinkPage.xaml" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Remove="Themes\LightTheme.xaml" />
+	</ItemGroup>
+	<ItemGroup>
+	  <None Update="Themes\LightTheme.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </None>
+	</ItemGroup>
+	<ItemGroup>
+	  <Page Update="Pages\AiRecommendationsPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
 	</ItemGroup>
 	<ItemGroup>
 	  <Page Update="Pages\YouTubeLinkPage.xaml">

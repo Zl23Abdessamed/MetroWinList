@@ -72,7 +72,7 @@ namespace MetroWinList.Services.AppServices
                         RedirectStandardError = true,
                         CreateNoWindow = true,
                         StandardOutputEncoding = Encoding.UTF8,
-                        StandardInputEncoding = Encoding.UTF8,
+                        StandardInputEncoding = new UTF8Encoding(false),
                         WorkingDirectory = Path.GetDirectoryName(workerPath)
                     }
                 };

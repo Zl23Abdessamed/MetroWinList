@@ -7,6 +7,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
 using System;
+using System.Threading.Tasks;
+using static MetroWinListDb.Enums.Enums;
 
 namespace MetroWinList
 {
@@ -20,11 +22,28 @@ namespace MetroWinList
             _serviceProvider = serviceProvider;
             this.InitializeComponent();
 
+            // Apply initial theme
+            _ = ApplyInitialThemeAsync();
+
             // Initialize MiniPlayer
             InitializeMiniPlayer();
 
             // Navigate to Home page by default
             NavigateToPage("Home");
+        }
+
+        private async Task ApplyInitialThemeAsync()
+        {
+            try
+            {
+                var themeService = _serviceProvider.GetRequiredService<IThemeService>();
+                var theme = await themeService.GetCurrentThemeAsync();
+                UpdateTheme(theme);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[MainWindow] Error applying initial theme: {ex.Message}");
+            }
         }
 
         private void InitializeMiniPlayer()
@@ -63,6 +82,7 @@ namespace MetroWinList
                 "Playlists" => typeof(PlaylistsPage),
                 "Favorites" => typeof(FavoritesPage),
                 "PlayHistory" => typeof(PlayHistoryPage),
+                "AiRecommendations" => typeof(AiRecommendationsPage),
                 "Downloads" => typeof(DownloadsPage),
                 "Settings" => typeof(SettingsPage),
                 _ => null
@@ -78,6 +98,7 @@ namespace MetroWinList
                     "Playlists" => _serviceProvider.GetRequiredService<PlaylistsViewModel>(),
                     "Favorites" => _serviceProvider.GetRequiredService<FavoritesViewModel>(),
                     "PlayHistory" => _serviceProvider.GetRequiredService<PlayHistoryViewModel>(),
+                    "AiRecommendations" => _serviceProvider.GetRequiredService<AiRecommendationsViewModel>(),
                     "Downloads" => _serviceProvider.GetRequiredService<DownloadsViewModel>(),
                     "Settings" => _serviceProvider.GetRequiredService<SettingsViewModel>(),
                     _ => null
@@ -109,6 +130,17 @@ namespace MetroWinList
                 navigateToSearchCommand,
                 navigateToPlaylistsCommand,
                 navigateToFavoritesCommand);
+        }
+
+        public void UpdateTheme(Theme theme)
+        {
+            var themeService = _serviceProvider.GetRequiredService<IThemeService>();
+            var elementTheme = themeService.GetElementTheme();
+
+            if (Content is FrameworkElement rootElement)
+            {
+                rootElement.RequestedTheme = elementTheme;
+            }
         }
     }
 }

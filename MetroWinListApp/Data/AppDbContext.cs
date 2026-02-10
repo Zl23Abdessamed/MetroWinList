@@ -15,6 +15,7 @@ namespace MetroWinListDb.Data
         public DbSet<FavoriteSong> FavoriteSongs => Set<FavoriteSong>();
         public DbSet<PlaylistSong> PlaylistSongs => Set<PlaylistSong>();
         public DbSet<PlaybackQueueItem> PlaybackQueueItems => Set<PlaybackQueueItem>();
+        public DbSet<AiRecommendation> AiRecommendations => Set<AiRecommendation>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

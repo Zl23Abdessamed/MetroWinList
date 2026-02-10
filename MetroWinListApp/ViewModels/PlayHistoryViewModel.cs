@@ -4,6 +4,7 @@ using MetroWinListDb.Models;
 using MetroWinList.Services.AppServices;
 using MetroWinList.Services.DbServices;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -60,11 +61,41 @@ namespace MetroWinList.ViewModels
             {
                 HistoryItems.Clear();
 
-                // Note: You'll need to implement GetAllPlayHistory or similar method
-                // For now, this is a placeholder implementation
-                
-                await Task.CompletedTask;
+                List<PlayHistory> historyRecords;
 
+                if (FilterStartDate.HasValue && FilterEndDate.HasValue)
+                {
+                    historyRecords = await _playHistoryService.GetPlayHistoryByDateRangeAsync(
+                        FilterStartDate.Value.DateTime,
+                        FilterEndDate.Value.DateTime);
+                }
+                else
+                {
+                    historyRecords = await _playHistoryService.GetAllPlayHistoryAsync();
+                }
+
+                foreach (var record in historyRecords)
+                {
+                    var song = await _songsService.GetSongByIdAsync(record.SongId);
+
+                    var item = new PlayHistoryItemViewModel
+                    {
+                        Id = record.Id,
+                        SongId = record.SongId,
+                        VideoId = record.VideoId,
+                        SongTitle = song?.Title ?? "Unknown",
+                        Artist = song?.Artists?.FirstOrDefault()?.Name ?? "Unknown Artist",
+                        Album = song?.Album?.Name ?? "",
+                        ThumbnailUrl = song?.Thumbnails?.FirstOrDefault()?.Url ?? "",
+                        ListeningTimes = record.ListeningTimes,
+                        FirstPlayedAt = record.FirstPlayedAt,
+                        LastPlayedAt = record.LastPlayedAt
+                    };
+
+                    HistoryItems.Add(item);
+                }
+
+                SortHistory();
                 UpdateStats();
             }
             catch (Exception ex)
@@ -120,8 +151,7 @@ namespace MetroWinList.ViewModels
         {
             try
             {
-                // You'll need to implement a ClearAllHistory method in IDbPlayHistoryService
-                // await _playHistoryService.ClearAllHistoryAsync();
+                await _playHistoryService.ClearAllHistoryAsync();
                 
                 HistoryItems.Clear();
                 UpdateStats();
@@ -137,8 +167,7 @@ namespace MetroWinList.ViewModels
         {
             try
             {
-                // You'll need to implement a ClearHistoryBefore method in IDbPlayHistoryService
-                // await _playHistoryService.ClearHistoryBeforeAsync(date);
+                await _playHistoryService.ClearHistoryBeforeAsync(date);
                 
                 var itemsToRemove = HistoryItems.Where(h => h.LastPlayedAt < date).ToList();
                 foreach (var item in itemsToRemove)

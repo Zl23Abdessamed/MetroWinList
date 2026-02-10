@@ -1,0 +1,280 @@
+<Page
+    x:Class="MetroWinList.Pages.AiRecommendationsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewmodels="using:MetroWinList.ViewModels"
+    mc:Ignorable="d"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <ScrollViewer>
+        <StackPanel Spacing="24" Padding="24">
+
+            <!-- Header -->
+            <StackPanel>
+                <TextBlock Text="AI Recommendations"
+                           FontSize="32"
+                           FontWeight="Bold"/>
+                <TextBlock Text="Powered by Gemini AI — get personalized song recommendations"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- Error Message -->
+            <InfoBar x:Name="ErrorInfoBar"
+                     IsOpen="{x:Bind HasError, Mode=OneWay}"
+                     Severity="Error"
+                     Title="Error"
+                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                     IsClosable="True"/>
+
+            <!-- API Key Setup -->
+            <StackPanel Spacing="12"
+                        Visibility="{x:Bind ViewModel.ShowApiKeySetup, Mode=OneWay}">
+                <InfoBar IsOpen="True"
+                         Severity="Warning"
+                         Title="API Key Required"
+                         Message="A Gemini API key is required to use AI recommendations. Go to Settings to set your API key."
+                         IsClosable="False"/>
+            </StackPanel>
+
+            <!-- Section 1: Library-Based Recommendations -->
+            <StackPanel Spacing="16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Based on Your Library"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"/>
+                        <TextBlock Text="Recommendations based on your play history, favorites, and downloads"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Command="{x:Bind ViewModel.GetLibraryRecommendationsCommand}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE945;" FontSize="16"/>
+                            <TextBlock Text="Get Recommendations"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="2"
+                            Command="{x:Bind ViewModel.ClearLibraryRecommendationsCommand}"
+                            ToolTipService.ToolTip="Clear recommendations">
+                        <FontIcon Glyph="&#xE74D;" FontSize="14"/>
+                    </Button>
+                </Grid>
+
+                <!-- Loading -->
+                <ProgressBar IsIndeterminate="True"
+                             Visibility="{x:Bind ViewModel.IsLoadingLibrary, Mode=OneWay}"/>
+
+                <!-- Library Recommendations List -->
+                <ListView ItemsSource="{x:Bind ViewModel.LibraryRecommendations, Mode=OneWay}"
+                          SelectionMode="None"
+                          IsItemClickEnabled="True"
+                          ItemClick="LibraryItem_Click">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:AiRecommendationItemViewModel">
+                            <Grid Padding="12,8" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0"
+                                        Width="40" Height="40"
+                                        CornerRadius="20"
+                                        Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                        VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE8D6;"
+                                              FontSize="16"
+                                              Foreground="White"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{x:Bind Title}"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind Artist}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               FontSize="12"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind Reason}"
+                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"
+                                               MaxLines="2"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        ToolTipService.ToolTip="Search and Play"
+                                        Tag="{x:Bind}"
+                                        Click="PlayRecommendation_Click">
+                                    <FontIcon Glyph="&#xE768;" FontSize="16"/>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,2"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                </ListView>
+
+                <!-- Empty state for library -->
+                <StackPanel Spacing="8"
+                            HorizontalAlignment="Center"
+                            Margin="0,16"
+                            Visibility="{x:Bind ShowLibraryEmpty, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE945;"
+                              FontSize="40"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                              HorizontalAlignment="Center"/>
+                    <TextBlock Text="Click 'Get Recommendations' to discover new music"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+
+            <NavigationViewItemSeparator/>
+
+            <!-- Section 2: Similar Songs from YouTube URL -->
+            <StackPanel Spacing="16">
+                <StackPanel>
+                    <TextBlock Text="Find Similar Songs"
+                               FontSize="20"
+                               FontWeight="SemiBold"/>
+                    <TextBlock Text="Enter a YouTube URL and the AI will find similar songs for you"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0"
+                             PlaceholderText="https://www.youtube.com/watch?v=..."
+                             Text="{x:Bind ViewModel.YoutubeUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             KeyDown="SimilarUrlTextBox_KeyDown"/>
+
+                    <Button Grid.Column="1"
+                            Command="{x:Bind ViewModel.GetSimilarSongsCommand}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Margin="8,0,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE721;" FontSize="16"/>
+                            <TextBlock Text="Find Similar"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="2"
+                            Command="{x:Bind ViewModel.ClearSimilarRecommendationsCommand}"
+                            ToolTipService.ToolTip="Clear similar songs"
+                            Margin="8,0,0,0">
+                        <FontIcon Glyph="&#xE74D;" FontSize="14"/>
+                    </Button>
+                </Grid>
+
+                <!-- Loading -->
+                <ProgressBar IsIndeterminate="True"
+                             Visibility="{x:Bind ViewModel.IsLoadingSimilar, Mode=OneWay}"/>
+
+                <!-- Similar Songs List -->
+                <ListView ItemsSource="{x:Bind ViewModel.SimilarRecommendations, Mode=OneWay}"
+                          SelectionMode="None"
+                          IsItemClickEnabled="True"
+                          ItemClick="SimilarItem_Click">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="viewmodels:AiRecommendationItemViewModel">
+                            <Grid Padding="12,8" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0"
+                                        Width="40" Height="40"
+                                        CornerRadius="20"
+                                        Background="{ThemeResource SystemAccentColorDark1}"
+                                        VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE8D6;"
+                                              FontSize="16"
+                                              Foreground="White"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{x:Bind Title}"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind Artist}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               FontSize="12"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{x:Bind Reason}"
+                                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"
+                                               MaxLines="2"/>
+                                </StackPanel>
+
+                                <Button Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        ToolTipService.ToolTip="Search and Play"
+                                        Tag="{x:Bind}"
+                                        Click="PlayRecommendation_Click">
+                                    <FontIcon Glyph="&#xE768;" FontSize="16"/>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,2"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                </ListView>
+
+                <!-- Empty state for similar -->
+                <StackPanel Spacing="8"
+                            HorizontalAlignment="Center"
+                            Margin="0,16"
+                            Visibility="{x:Bind ShowSimilarEmpty, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE71B;"
+                              FontSize="40"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                              HorizontalAlignment="Center"/>
+                    <TextBlock Text="Paste a YouTube URL above to find similar songs"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

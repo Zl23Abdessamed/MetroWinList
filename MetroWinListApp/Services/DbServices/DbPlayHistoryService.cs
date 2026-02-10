@@ -2,6 +2,8 @@
 using MetroWinListDb.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MetroWinList.Services.DbServices
@@ -11,9 +13,13 @@ namespace MetroWinList.Services.DbServices
         Task<PlayHistory?> GetPlayHistoryByIdAsync(string id);
         Task<PlayHistory?> GetPlayHistoryBySongIdAsync(string songId);
         Task<PlayHistory?> GetPlayHistoryByVideoIdAsync(string videoId);
+        Task<List<PlayHistory>> GetAllPlayHistoryAsync();
+        Task<List<PlayHistory>> GetPlayHistoryByDateRangeAsync(DateTime startDate, DateTime endDate);
         Task<PlayHistory> GetOrCreatePlayHistoryAsync(PlayHistory playHistory);
         Task<bool> PlayHistoryExistsAsync(string id);
         Task UpdatePlayHistoryAsync(PlayHistory playHistory);
+        Task ClearAllHistoryAsync();
+        Task ClearHistoryBeforeAsync(DateTime date);
     }
 
     public class DbPlayHistoryService(AppDbContext context) : IDbPlayHistoryService
@@ -66,9 +72,40 @@ namespace MetroWinList.Services.DbServices
             return false;
         }
 
+        public async Task<List<PlayHistory>> GetAllPlayHistoryAsync()
+        {
+            return await _context.PlayHistory
+                .OrderByDescending(ph => ph.LastPlayedAt)
+                .ToListAsync();
+        }
+
+        public async Task<List<PlayHistory>> GetPlayHistoryByDateRangeAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _context.PlayHistory
+                .Where(ph => ph.LastPlayedAt >= startDate && ph.LastPlayedAt <= endDate)
+                .OrderByDescending(ph => ph.LastPlayedAt)
+                .ToListAsync();
+        }
+
         public async Task UpdatePlayHistoryAsync(PlayHistory playHistory)
         {
             _context.PlayHistory.Update(playHistory);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task ClearAllHistoryAsync()
+        {
+            _context.PlayHistory.RemoveRange(_context.PlayHistory);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task ClearHistoryBeforeAsync(DateTime date)
+        {
+            var itemsToRemove = await _context.PlayHistory
+                .Where(ph => ph.LastPlayedAt < date)
+                .ToListAsync();
+
+            _context.PlayHistory.RemoveRange(itemsToRemove);
             await _context.SaveChangesAsync();
         }
     }

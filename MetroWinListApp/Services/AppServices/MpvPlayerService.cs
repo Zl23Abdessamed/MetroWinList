@@ -664,24 +664,54 @@ namespace MetroWinList.Services.AppServices
             if (_isDisposed) return;
             _isDisposed = true;
 
+            Debug.WriteLine("[MpvPlayerService] Disposing - shutting down MPV...");
+
+            // Cancel the listener task
             _listenerCts?.Cancel();
 
             try
             {
+                // Try to send quit command to mpv gracefully first
+                if (_mpvProcess != null && !_mpvProcess.HasExited && _pipeWriter != null)
+                {
+                    try
+                    {
+                        var quitCommand = new { command = new[] { "quit" } };
+                        var json = JsonSerializer.Serialize(quitCommand);
+                        _pipeWriter.WriteLine(json);
+                        _pipeWriter.Flush();
+                        
+                        Debug.WriteLine("[MpvPlayerService] Sent quit command to MPV");
+                        
+                        // Wait a short time for graceful shutdown
+                        if (!_mpvProcess.WaitForExit(1000))
+                        {
+                            Debug.WriteLine("[MpvPlayerService] MPV did not exit gracefully, forcing kill...");
+                            _mpvProcess.Kill();
+                        }
+                        else
+                        {
+                            Debug.WriteLine("[MpvPlayerService] MPV exited gracefully");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[MpvPlayerService] Error sending quit command: {ex.Message}");
+                        // If quit command fails, force kill
+                        if (!_mpvProcess.HasExited)
+                        {
+                            _mpvProcess.Kill();
+                        }
+                    }
+                }
+
+                // Cleanup resources
                 _pipeWriter?.Dispose();
                 _pipeReader?.Dispose();
                 _pipeClient?.Dispose();
+                _mpvProcess?.Dispose();
 
-                if (_mpvProcess != null && !_mpvProcess.HasExited)
-                {
-                    // Send quit command first
-                    try
-                    {
-                        _mpvProcess.Kill();
-                    }
-                    catch { }
-                    _mpvProcess.Dispose();
-                }
+                Debug.WriteLine("[MpvPlayerService] Disposed successfully");
             }
             catch (Exception ex)
             {

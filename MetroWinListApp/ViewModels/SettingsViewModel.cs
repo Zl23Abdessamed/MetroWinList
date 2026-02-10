@@ -1,8 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MetroWinList.Services.DbServices;
+using MetroWinList.Services.AppServices;
+using MetroWinListApp.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 using static MetroWinListDb.Enums.Enums;
 
@@ -11,6 +16,7 @@ namespace MetroWinList.ViewModels
     public partial class SettingsViewModel : ObservableObject
     {
         private readonly IDbSettingsService _settingsService;
+        private readonly IThemeService _themeService;
 
         [ObservableProperty]
         private Theme _selectedTheme = Theme.System;
@@ -52,6 +58,15 @@ namespace MetroWinList.ViewModels
         private bool _enableNormalization;
 
         [ObservableProperty]
+        private RepeatMode _selectedRepeatMode = RepeatMode.Off;
+
+        [ObservableProperty]
+        private int _selectedRepeatModeIndex = 0;
+
+        [ObservableProperty]
+        private string _geminiApiKey = string.Empty;
+
+        [ObservableProperty]
         private int _cacheSize;
 
         [ObservableProperty]
@@ -79,9 +94,19 @@ namespace MetroWinList.ViewModels
             Theme.System
         };
 
+        public List<RepeatMode> AvailableRepeatModes { get; } = new()
+        {
+            RepeatMode.Off,
+            RepeatMode.One,
+            RepeatMode.All
+        };
+
+        private const string LocalSettingsFileName = "settings.json";
+
         public SettingsViewModel(IDbSettingsService settingsService)
         {
             _settingsService = settingsService;
+            _themeService = App.Services.GetRequiredService<IThemeService>();
             
             var defaultDownloadPath = System.IO.Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory,
@@ -162,6 +187,22 @@ namespace MetroWinList.ViewModels
                     EnableNormalization = normalization;
                 }
 
+                var repeatModeSetting = await _settingsService.GetSettingByKeyAsync("RepeatMode");
+                if (repeatModeSetting != null && Enum.TryParse<RepeatMode>(repeatModeSetting.Value, out var repeatMode))
+                {
+                    SelectedRepeatMode = repeatMode;
+                    SelectedRepeatModeIndex = (int)repeatMode;
+                }
+
+                var geminiApiKeySetting = await _settingsService.GetSettingByKeyAsync("GeminiApiKey");
+                if (geminiApiKeySetting != null)
+                {
+                    GeminiApiKey = geminiApiKeySetting.Value;
+                }
+
+                // Load from local storage (packaged or JSON file)
+                await LoadFromLocalStorageAsync();
+
                 CalculateCacheSize();
             }
             catch (Exception ex)
@@ -193,6 +234,11 @@ namespace MetroWinList.ViewModels
                 await SaveSettingAsync("ShowLyrics", ShowLyrics.ToString());
                 await SaveSettingAsync("EnableCrossfade", EnableCrossfade.ToString());
                 await SaveSettingAsync("EnableNormalization", EnableNormalization.ToString());
+                await SaveSettingAsync("RepeatMode", SelectedRepeatMode.ToString());
+                await SaveSettingAsync("GeminiApiKey", GeminiApiKey);
+
+                // Save to local storage (packaged or JSON file)
+                await SaveToLocalStorageAsync();
 
                 SuccessMessage = "Settings saved successfully";
             }
@@ -383,6 +429,8 @@ namespace MetroWinList.ViewModels
         partial void OnSelectedThemeIndexChanged(int value)
         {
             SelectedTheme = (Theme)value;
+            // Apply theme immediately when changed
+            _ = ApplyThemeChangeAsync();
         }
 
         partial void OnSelectedQualityIndexChanged(int value)
@@ -410,6 +458,136 @@ namespace MetroWinList.ViewModels
             if (!string.IsNullOrEmpty(value))
             {
                 DownloadLocation = value;
+            }
+        }
+
+        partial void OnSelectedRepeatModeIndexChanged(int value)
+        {
+            SelectedRepeatMode = (RepeatMode)value;
+        }
+
+        private async Task ApplyThemeChangeAsync()
+        {
+            try
+            {
+                await _themeService.SetThemeAsync(SelectedTheme);
+
+                // Get the main window and update its theme
+                var mainWindow = App.Services.GetRequiredService<MainWindow>();
+                mainWindow.DispatcherQueue.TryEnqueue(() =>
+                {
+                    mainWindow.UpdateTheme(SelectedTheme);
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to apply theme change: {ex.Message}");
+            }
+        }
+
+        // Local Storage Methods (Packaged vs Unpackaged)
+        private async Task SaveToLocalStorageAsync()
+        {
+            try
+            {
+                if (PackageHelper.IsPackaged)
+                {
+                    // Use ApplicationData for packaged apps
+                    var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
+                    localSettings.Values["Theme"] = SelectedTheme.ToString();
+                    localSettings.Values["RepeatMode"] = SelectedRepeatMode.ToString();
+                    localSettings.Values["DownloadDirectory"] = DownloadDirectory;
+                }
+                else
+                {
+                    // Use JSON file for unpackaged apps
+                    var settingsData = new Dictionary<string, string>
+                    {
+                        ["Theme"] = SelectedTheme.ToString(),
+                        ["RepeatMode"] = SelectedRepeatMode.ToString(),
+                        ["DownloadDirectory"] = DownloadDirectory
+                    };
+
+                    var settingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LocalSettingsFileName);
+                    var json = JsonSerializer.Serialize(settingsData, new JsonSerializerOptions { WriteIndented = true });
+                    await File.WriteAllTextAsync(settingsPath, json);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to save to local storage: {ex.Message}");
+            }
+        }
+
+        private async Task LoadFromLocalStorageAsync()
+        {
+            try
+            {
+                if (PackageHelper.IsPackaged)
+                {
+                    // Load from ApplicationData for packaged apps
+                    var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
+                    
+                    if (localSettings.Values.TryGetValue("Theme", out var themeValue) && 
+                        Enum.TryParse<Theme>(themeValue?.ToString(), out var theme))
+                    {
+                        SelectedTheme = theme;
+                        SelectedThemeIndex = (int)theme;
+                    }
+
+                    if (localSettings.Values.TryGetValue("RepeatMode", out var repeatValue) && 
+                        Enum.TryParse<RepeatMode>(repeatValue?.ToString(), out var repeatMode))
+                    {
+                        SelectedRepeatMode = repeatMode;
+                        SelectedRepeatModeIndex = (int)repeatMode;
+                    }
+
+                    if (localSettings.Values.TryGetValue("DownloadDirectory", out var downloadDir) && 
+                        !string.IsNullOrEmpty(downloadDir?.ToString()))
+                    {
+                        DownloadDirectory = downloadDir.ToString()!;
+                        DownloadLocation = downloadDir.ToString()!;
+                    }
+                }
+                else
+                {
+                    // Load from JSON file for unpackaged apps
+                    var settingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, LocalSettingsFileName);
+                    
+                    if (File.Exists(settingsPath))
+                    {
+                        var json = await File.ReadAllTextAsync(settingsPath);
+                        var settingsData = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+
+                        if (settingsData != null)
+                        {
+                            if (settingsData.TryGetValue("Theme", out var themeValue) && 
+                                Enum.TryParse<Theme>(themeValue, out var theme))
+                            {
+                                SelectedTheme = theme;
+                                SelectedThemeIndex = (int)theme;
+                            }
+
+                            if (settingsData.TryGetValue("RepeatMode", out var repeatValue) && 
+                                Enum.TryParse<RepeatMode>(repeatValue, out var repeatMode))
+                            {
+                                SelectedRepeatMode = repeatMode;
+                                SelectedRepeatModeIndex = (int)repeatMode;
+                            }
+
+                            if (settingsData.TryGetValue("DownloadDirectory", out var downloadDir) && 
+                                !string.IsNullOrEmpty(downloadDir))
+                            {
+                                DownloadDirectory = downloadDir;
+                                DownloadLocation = downloadDir;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to load from local storage: {ex.Message}");
             }
         }
     }

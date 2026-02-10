@@ -1,15 +1,20 @@
 <Page
-    x:Class="MetroWinList.Pages.PlayHistoryPage"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:local="using:MetroWinList.Components"
-    xmlns:viewmodels="using:MetroWinList.ViewModels"
-    mc:Ignorable="d"
-    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+x:Class="MetroWinList.Pages.PlayHistoryPage"
+xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:local="using:MetroWinList.Components"
+xmlns:viewmodels="using:MetroWinList.ViewModels"
+xmlns:converters="using:MetroWinList.Converters"
+mc:Ignorable="d"
+Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
-    <Grid>
+<Page.Resources>
+    <converters:StringToImageSourceConverter x:Key="StringToImageSource"/>
+</Page.Resources>
+
+<Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -214,7 +219,7 @@
                                         Height="48"
                                         CornerRadius="4"
                                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
-                                    <Image Source="{x:Bind ThumbnailUrl}"
+                                    <Image Source="{x:Bind ThumbnailUrl, Converter={StaticResource StringToImageSource}}"
                                            Stretch="UniformToFill"/>
                                 </Border>
 
